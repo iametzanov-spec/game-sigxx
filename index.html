@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Imran Games</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: white;
+    min-height: 100vh;
+
+    background:
+        radial-gradient(circle at 10% 10%, #ff00cc, transparent 25%),
+        radial-gradient(circle at 90% 20%, #00eaff, transparent 25%),
+        radial-gradient(circle at 50% 100%, #7200ff, transparent 30%),
+        #090018;
+}
+
+header {
+    text-align: center;
+    padding: 40px 15px 20px;
+}
+
+header h1 {
+    font-size: 48px;
+    margin: 0;
+
+    background: linear-gradient(
+        90deg,
+        #ff00cc,
+        #00eaff,
+        #fff000,
+        #ff00cc
+    );
+
+    background-size: 300%;
+    -webkit-background-clip: text;
+    color: transparent;
+
+    animation: rainbow 5s infinite linear;
+}
+
+@keyframes rainbow {
+    from {
+        background-position: 0%;
+    }
+
+    to {
+        background-position: 300%;
+    }
+}
+
+header p {
+    color: #ddd;
+}
+
+.menu {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+}
+
+.menu button {
+    border: 0;
+    padding: 14px 22px;
+    border-radius: 15px;
+
+    background: linear-gradient(
+        135deg,
+        #ff00cc,
+        #7200ff
+    );
+
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.menu button.active {
+    background: linear-gradient(
+        135deg,
+        #00eaff,
+        #0066ff
+    );
+}
+
+.game {
+    display: none;
+
+    width: 95%;
+    max-width: 700px;
+
+    margin: 20px auto 50px;
+    padding: 25px;
+
+    text-align: center;
+
+    background: rgba(255,255,255,0.09);
+    border: 1px solid rgba(255,255,255,0.2);
+
+    border-radius: 25px;
+
+    backdrop-filter: blur(15px);
+}
+
+.game.active {
+    display: block;
+}
+
+.game h2 {
+    font-size: 30px;
+}
+
+canvas {
+    display: block;
+
+    max-width: 100%;
+    height: auto;
+
+    margin: 20px auto;
+
+    border-radius: 18px;
+
+    background: #070713;
+
+    box-shadow:
+        0 0 30px rgba(0,238,255,.25);
+}
+
+.action {
+    border: 0;
+
+    padding: 13px 22px;
+    margin: 10px;
+
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #ff00cc,
+        #ff5500
+    );
+
+    color: white;
+
+    font-weight: bold;
+    font-size: 16px;
+
+    cursor: pointer;
+}
+
+.status {
+    font-size: 20px;
+    font-weight: bold;
+    margin: 15px;
+}
+
+/* КРЕСТИКИ */
+
+.board {
+    width: 330px;
+    max-width: 90vw;
+
+    margin: 20px auto;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(3, 1fr);
+
+    gap: 8px;
+}
+
+.cell {
+    aspect-ratio: 1;
+
+    border: 0;
+
+    border-radius: 15px;
+
+    background: rgba(255,255,255,.12);
+
+    color: white;
+
+    font-size: 55px;
+    font-weight: bold;
+
+    cursor: pointer;
+}
+
+.cell:hover {
+    background: rgba(0,238,255,.2);
+}
+
+/* УПРАВЛЕНИЕ */
+
+.controls {
+    display: flex;
+
+    justify-content: center;
+
+    gap: 8px;
+
+    margin-top: 15px;
+}
+
+.controls button {
+    width: 60px;
+    height: 55px;
+
+    border: 0;
+
+    border-radius: 14px;
+
+    background: linear-gradient(
+        135deg,
+        #00eaff,
+        #0066ff
+    );
+
+    color: white;
+
+    font-size: 25px;
+
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+
+    padding: 40px 15px;
+
+    background: rgba(0,0,0,.3);
+}
+
+footer h3 {
+    font-size: 25px;
+}
+
+footer p {
+    color: #ddd;
+}
+
+.love {
+    color: #ff6bbd;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+@media(max-width:500px) {
+
+    header h1 {
+        font-size: 35px;
+    }
+
+    .game {
+        padding: 15px 8px;
+    }
+}
+</style>
+</head>
+
+
+<body>
+
+<header>
+
+<h1>🎮 IMRAN GAMES</h1>
+
+<p>
+Мини-игры от начинающего разработчика
+</p>
+
+</header>
+
+
+<div class="menu">
+
+<button class="active"
+onclick="openGame('snake', this)">
+🐍 Змейка
+</button>
+
+<button
+onclick="openGame('ttt', this)">
+❌ Крестики-нолики
+</button>
+
+<button
+onclick="openGame('cars', this)">
+🚗 Машины
+</button>
+
+</div>
+
+
+<!-- ================= ЗМЕЙКА ================= -->
+
+<div id="snake" class="game active">
+
+<h2>🐍 Змейка</h2>
+
+<p>
+Нажми стрелку, чтобы начать движение
+</p>
+
+<canvas
+id="snakeCanvas"
+width="400"
+height="400">
+</canvas>
+
+<div id="snakeStatus"
+class="status">
+Нажми стрелку для старта
+</div>
+
+<div class="controls">
+
+<button onclick="snakeMove('left')">
+←
+</button>
+
+<button onclick="snakeMove('up')">
+↑
+</button>
+
+<button onclick="snakeMove('down')">
+↓
+</button>
+
+<button onclick="snakeMove('right')">
+→
+</button>
+
+</div>
+
+<button
+class="action"
+onclick="restartSnake()">
+🔄 Заново
+</button>
+
+</div>
+
+
+<!-- ================= КРЕСТИКИ ================= -->
+
+<div id="ttt" class="game">
+
+<h2>❌ Крестики-нолики ⭕</h2>
+
+<div id="tttStatus" class="status">
+Твой ход
+</div>
+
+<div class="board">
+
+<button class="cell" onclick="tttClick(0)"></button>
+<button class="cell" onclick="tttClick(1)"></button>
+<button class="cell" onclick="tttClick(2)"></button>
+
+<button class="cell" onclick="tttClick(3)"></button>
+<button class="cell" onclick="tttClick(4)"></button>
+<button class="cell" onclick="tttClick(5)"></button>
+
+<button class="cell" onclick="tttClick(6)"></button>
+<button class="cell" onclick="tttClick(7)"></button>
+<button class="cell" onclick="tttClick(8)"></button>
+
+</div>
+
+<button
+class="action"
+onclick="restartTTT()">
+🔄 Новая игра
+</button>
+
+</div>
+
+
+<!-- ================= МАШИНЫ ================= -->
+
+<div id="cars" class="game">
+
+<h2>🚗 Уворачивайся от машин</h2>
+
+<p>
+Используй ← → и избегай машин
+</p>
+
+<canvas
+id="carCanvas"
+width="400"
+height="600">
+</canvas>
+
+<div id="carStatus" class="status">
+Нажми ← или → чтобы начать
+</div>
+
+<div class="controls">
+
+<button onclick="carMove(-1)">
+←
+</button>
+
+<button onclick="carMove(1)">
+→
+</button>
+
+</div>
+
+<button
+class="action"
+onclick="restartCars()">
+🔄 Заново
+</button>
+
+</div>
+
+
+<footer>
+
+<h3>
+By Ametzhanov Imran
+</h3>
+
+<p>
+Начинающий разработчик программного обеспечения
+</p>
+
+<p>
+Контакты: +7-700-322-08-10
+</p>
+
+<p>
+Телеграм: @onesigxx
+</p>
+
+<div class="love">
+❤️ Сделано с любовью ❤️
+</div>
+
+</footer>
+
+
+<script>
+
+/* ==================================================
+ПЕРЕКЛЮЧЕНИЕ ИГР
+================================================== */
+
+function openGame(id, button) {
+
+    document
+        .querySelectorAll(".game")
+        .forEach(game => {
+            game.classList.remove("active");
+        });
+
+    document
+        .getElementById(id)
+        .classList.add("active");
+
+    document
+        .querySelectorAll(".menu button")
+        .forEach(btn => {
+            btn.classList.remove("active");
+        });
+
+    button.classList.add("active");
+
+    /*
+    Останавливаем машины,
+    если ушли с их страницы
+    */
+
+    if(id !== "cars") {
+        carsRunning = false;
+        cancelAnimationFrame(carAnimation);
+    }
+}
+
+
+/* ==================================================
+ЗМЕЙКА
+================================================== */
+
+const snakeCanvas =
+document.getElementById("snakeCanvas");
+
+const snakeCtx =
+snakeCanvas.getContext("2d");
+
+let snake;
+let food;
+
+let snakeDirectionX = 0;
+let snakeDirectionY = 0;
+
+let snakeStarted = false;
+
+let snakeTimer = null;
+
+
+function restartSnake() {
+
+    clearInterval(snakeTimer);
+
+    snake = [
+        {x: 10, y: 10},
+        {x: 9, y: 10},
+        {x: 8, y: 10}
+    ];
+
+    snakeDirectionX = 0;
+    snakeDirectionY = 0;
+
+    snakeStarted = false;
+
+    createFood();
+
+    document.getElementById(
+        "snakeStatus"
+    ).textContent =
+    "Нажми стрелку для старта";
+
+    drawSnake();
+}
+
+
+function createFood() {
+
+    food = {
+
+        x: Math.floor(
+            Math.random() * 20
+        ),
+
+        y: Math.floor(
+            Math.random() * 20
+        )
+
+    };
+}
+
+
+function snakeMove(direction) {
+
+    if(
+        direction === "up" &&
+        snakeDirectionY !== 1
+    ) {
+
+        snakeDirectionX = 0;
+        snakeDirectionY = -1;
+
+    }
+
+    if(
+        direction === "down" &&
+        snakeDirectionY !== -1
+    ) {
+
+        snakeDirectionX = 0;
+        snakeDirectionY = 1;
+
+    }
+
+    if(
+        direction === "left" &&
+        snakeDirectionX !== 1
+    ) {
+
+        snakeDirectionX = -1;
+        snakeDirectionY = 0;
+
+    }
+
+    if(
+        direction === "right" &&
+        snakeDirectionX !== -1
+    ) {
+
+        snakeDirectionX = 1;
+        snakeDirectionY = 0;
+
+    }
+
+
+    /*
+    ЗАПУСКАЕМ ЗМЕЙКУ
+    ТОЛЬКО ПОСЛЕ ПЕРВОЙ СТРЕЛКИ
+    */
+
+    if(!snakeStarted) {
+
+        snakeStarted = true;
+
+        snakeTimer =
+        setInterval(
+            updateSnake,
+            130
+        );
+
+    }
+
+}
+
+
+document.addEventListener(
+"keydown",
+function(event) {
+
+    /*
+    Управление змейкой
+    только когда она открыта
+    */
+
+    if(
+        document
+        .getElementById("snake")
+        .classList.contains("active")
+    ) {
+
+        if(event.key === "ArrowUp")
+            snakeMove("up");
+
+        if(event.key === "ArrowDown")
+            snakeMove("down");
+
+        if(event.key === "ArrowLeft")
+            snakeMove("left");
+
+        if(event.key === "ArrowRight")
+            snakeMove("right");
+
+    }
+
+});
+
+
+function updateSnake() {
+
+    let head = {
+
+        x:
+        snake[0].x +
+        snakeDirectionX,
+
+        y:
+        snake[0].y +
+        snakeDirectionY
+
+    };
+
+
+    /*
+    СТЕНЫ
+    */
+
+    if(
+        head.x < 0 ||
+        head.x >= 20 ||
+        head.y < 0 ||
+        head.y >= 20
+    ) {
+
+        snakeGameOver();
+
+        return;
+    }
+
+
+    /*
+    СЕБЯ
+    */
+
+    for(
+        let part of snake
+    ) {
+
+        if(
+            head.x === part.x &&
+            head.y === part.y
+        ) {
+
+            snakeGameOver();
+
+            return;
+        }
+
+    }
+
+
+    snake.unshift(head);
+
+
+    /*
+    ЕДА
+    */
+
+    if(
+        head.x === food.x &&
+        head.y === food.y
+    ) {
+
+        createFood();
+
+    } else {
+
+        snake.pop();
+
+    }
+
+
+    drawSnake();
+
+}
+
+
+function snakeGameOver() {
+
+    clearInterval(snakeTimer);
+
+    snakeStarted = false;
+
+    document.getElementById(
+        "snakeStatus"
+    ).textContent =
+    "💥 Игра окончена! Нажми Заново";
+
+}
+
+
+function drawSnake() {
+
+    snakeCtx.fillStyle =
+    "#080818";
+
+    snakeCtx.fillRect(
+        0,
+        0,
+        400,
+        400
+    );
+
+
+    /*
+    СЕТКА
+    */
+
+    snakeCtx.strokeStyle =
+    "rgba(255,255,255,.05)";
+
+    for(
+        let i = 0;
+        i <= 400;
+        i += 20
+    ) {
+
+        snakeCtx.beginPath();
+
+        snakeCtx.moveTo(i, 0);
+        snakeCtx.lineTo(i, 400);
+
+        snakeCtx.stroke();
+
+
+        snakeCtx.beginPath();
+
+        snakeCtx.moveTo(0, i);
+        snakeCtx.lineTo(400, i);
+
+        snakeCtx.stroke();
+
+    }
+
+
+    /*
+    ЕДА
+    */
+
+    snakeCtx.fillStyle =
+    "#ff1744";
+
+    snakeCtx.beginPath();
+
+    snakeCtx.arc(
+        food.x * 20 + 10,
+        food.y * 20 + 10,
+        8,
+        0,
+        Math.PI * 2
+    );
+
+    snakeCtx.fill();
+
+
+    /*
+    ЗМЕЙКА
+    */
+
+    snake.forEach(
+        (part, index) => {
+
+            snakeCtx.fillStyle =
+            index === 0
+            ? "#00ffff"
+            : "#00cc88";
+
+            snakeCtx.fillRect(
+                part.x * 20 + 2,
+                part.y * 20 + 2,
+                16,
+                16
+            );
+
+        }
+    );
+
+}
+
+
+/* ==================================================
+КРЕСТИКИ-НОЛИКИ
+================================================== */
+
+let tttBoard;
+
+let tttGameOver;
+
+
+function restartTTT() {
+
+    tttBoard = [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+    ];
+
+    tttGameOver = false;
+
+    drawTTT();
+
+    document.getElementById(
+        "tttStatus"
+    ).textContent =
+    "Твой ход ❌";
+
+}
+
+
+function tttClick(index) {
+
+    if(
+        tttGameOver ||
+        tttBoard[index] !== ""
+    )
+        return;
+
+
+    tttBoard[index] = "❌";
+
+    drawTTT();
+
+
+    if(checkTTT("❌")) {
+
+        tttGameOver = true;
+
+        document.getElementById(
+            "tttStatus"
+        ).textContent =
+        "🎉 Ты победил!";
+
+        return;
+    }
+
+
+    if(
+        tttBoard.every(
+            cell => cell !== ""
+        )
+    ) {
+
+        tttGameOver = true;
+
+        document.getElementById(
+            "tttStatus"
+        ).textContent =
+        "🤝 Ничья!";
+
+        return;
+    }
+
+
+    document.getElementById(
+        "tttStatus"
+    ).textContent =
+    "🤖 Ход компьютера...";
+
+
+    setTimeout(
+        computerTTT,
+        400
+    );
+
+}
+
+
+function computerTTT() {
+
+    if(tttGameOver)
+        return;
+
+
+    let empty = [];
+
+
+    for(
+        let i = 0;
+        i < 9;
+        i++
+    ) {
+
+        if(
+            tttBoard[i] === ""
+        )
+            empty.push(i);
+
+    }
+
+
+    if(empty.length === 0)
+        return;
+
+
+    /*
+    Сначала пытаемся победить
+    */
+
+    for(
+        let i of empty
+    ) {
+
+        tttBoard[i] = "⭕";
+
+        if(checkTTT("⭕")) {
+
+            drawTTT();
+
+            tttGameOver = true;
+
+            document.getElementById(
+                "tttStatus"
+            ).textContent =
+            "🤖 Компьютер победил!";
+
+            return;
+
+        }
+
+        tttBoard[i] = "";
+
+    }
+
+
+    /*
+    Потом блокируем игрока
+    */
+
+    for(
+        let i of empty
+    ) {
+
+        tttBoard[i] = "❌";
+
+        if(checkTTT("❌")) {
+
+            tttBoard[i] = "⭕";
+
+            drawTTT();
+
+            document.getElementById(
+                "tttStatus"
+            ).textContent =
+            "Твой ход ❌";
+
+            return;
+
+        }
+
+        tttBoard[i] = "";
+
+    }
+
+
+    /*
+    Центр
+    */
+
+    if(
+        tttBoard[4] === ""
+    ) {
+
+        tttBoard[4] = "⭕";
+
+    } else {
+
+        let random =
+        empty[
+            Math.floor(
+                Math.random() *
+                empty.length
+            )
+        ];
+
+        tttBoard[random] = "⭕";
+
+    }
+
+
+    drawTTT();
+
+
+    if(checkTTT("⭕")) {
+
+        tttGameOver = true;
+
+        document.getElementById(
+            "tttStatus"
+        ).textContent =
+        "🤖 Компьютер победил!";
+
+        return;
+
+    }
+
+
+    document.getElementById(
+        "tttStatus"
+    ).textContent =
+    "Твой ход ❌";
+
+}
+
+
+function checkTTT(player) {
+
+    const wins = [
+
+        [0,1,2],
+        [3,4,5],
+        [6,7,8],
+
+        [0,3,6],
+        [1,4,7],
+        [2,5,8],
+
+        [0,4,8],
+        [2,4,6]
+
+    ];
+
+
+    return wins.some(
+        combination =>
+        combination.every(
+            index =>
+            tttBoard[index] === player
+        )
+    );
+
+}
+
+
+function drawTTT() {
+
+    document
+    .querySelectorAll(".cell")
+    .forEach(
+        (cell, index) => {
+
+            cell.textContent =
+            tttBoard[index];
+
+        }
+    );
+
+}
+
+
+/* ==================================================
+МАШИНЫ
+================================================== */
+
+const carCanvas =
+document.getElementById("carCanvas");
+
+const carCtx =
+carCanvas.getContext("2d");
+
+
+let playerCar;
+let enemyCars;
+
+let carsRunning = false;
+
+let carAnimation;
+
+let carScore = 0;
+
+let carSpawn = 0;
+
+
+function restartCars() {
+
+    cancelAnimationFrame(
+        carAnimation
+    );
+
+    playerCar = {
+
+        x: 175,
+        y: 510,
+
+        width: 50,
+        height: 75
+
+    };
+
+
+    enemyCars = [];
+
+    carScore = 0;
+
+    carSpawn = 0;
+
+    carsRunning = false;
+
+    drawCars();
+
+
+    document.getElementById(
+        "carStatus"
+    ).textContent =
+    "Нажми ← или → чтобы начать";
+
+}
+
+
+function carMove(direction) {
+
+    if(!carsRunning) {
+
+        carsRunning = true;
+
+        document.getElementById(
+            "carStatus"
+        ).textContent =
+        "Счёт: 0";
+
+        carGameLoop();
+
+    }
+
+
+    playerCar.x +=
+    direction * 35;
+
+
+    if(playerCar.x < 35)
+        playerCar.x = 35;
+
+
+    if(
+        playerCar.x >
+        315
+    )
+        playerCar.x = 315;
+
+}
+
+
+document.addEventListener(
+"keydown",
+function(event) {
+
+    if(
+        document
+        .getElementById("cars")
+        .classList.contains("active")
+    ) {
+
+        if(
+            event.key === "ArrowLeft"
+        )
+            carMove(-1);
+
+        if(
+            event.key === "ArrowRight"
+        )
+            carMove(1);
+
+    }
+
+});
+
+
+function createEnemy() {
+
+    const lanes = [
+        55,
+        130,
+        205,
+        280
+    ];
+
+
+    enemyCars.push({
+
+        x:
+        lanes[
+            Math.floor(
+                Math.random() *
+                lanes.length
+            )
+        ],
+
+        y: -90,
+
+        width: 50,
+        height: 75,
+
+        speed:
+        5 +
+        Math.random() * 2
+
+    });
+
+}
+
+
+function carGameLoop() {
+
+    if(!carsRunning)
+        return;
+
+
+    updateCars();
+
+    drawCars();
+
+
+    carAnimation =
+    requestAnimationFrame(
+        carGameLoop
+    );
+
+}
+
+
+function updateCars() {
+
+    carSpawn++;
+
+
+    if(carSpawn > 60) {
+
+        createEnemy();
+
+        carSpawn = 0;
+
+    }
+
+
+    enemyCars.forEach(
+        car => {
+
+            car.y += car.speed;
+
+        }
+    );
+
+
+    enemyCars =
+    enemyCars.filter(
+        car => car.y < 650
+    );
+
+
+    carScore += 0.05;
+
+
+    document.getElementById(
+        "carStatus"
+    ).textContent =
+    "Счёт: " +
+    Math.floor(carScore);
+
+
+    /*
+    СТОЛКНОВЕНИЕ
+    */
+
+    for(
+        let car of enemyCars
+    ) {
+
+        if(
+
+            playerCar.x <
+            car.x + car.width &&
+
+            playerCar.x +
+            playerCar.width >
+            car.x &&
+
+            playerCar.y <
+            car.y + car.height &&
+
+            playerCar.y +
+            playerCar.height >
+            car.y
+
+        ) {
+
+            carsRunning = false;
+
+            cancelAnimationFrame(
+                carAnimation
+            );
+
+            document.getElementById(
+                "carStatus"
+            ).textContent =
+            "💥 Авария! Нажми Заново";
+
+            return;
+
+        }
+
+    }
+
+}
+
+
+function drawCars() {
+
+    carCtx.fillStyle =
+    "#222";
+
+    carCtx.fillRect(
+        0,
+        0,
+        400,
+        600
+    );
+
+
+    /*
+    ОБОЧИНЫ
+    */
+
+    carCtx.fillStyle =
+    "#159447";
+
+    carCtx.fillRect(
+        0,
+        0,
+        30,
+        600
+    );
+
+    carCtx.fillRect(
+        370,
+        0,
+        30,
+        600
+    );
+
+
+    /*
+    ДОРОГА
+    */
+
+    carCtx.fillStyle =
+    "#222";
+
+    carCtx.fillRect(
+        30,
+        0,
+        340,
+        600
+    );
+
+
+    /*
+    РАЗМЕТКА
+    */
+
+    carCtx.strokeStyle =
+    "white";
+
+    carCtx.lineWidth = 5;
+
+    for(
+        let y = 0;
+        y < 650;
+        y += 100
+    ) {
+
+        carCtx.beginPath();
+
+        carCtx.moveTo(
+            200,
+            y
+        );
+
+        carCtx.lineTo(
+            200,
+            y + 50
+        );
+
+        carCtx.stroke();
+
+    }
+
+
+    drawCar(
+        playerCar.x,
+        playerCar.y,
+        "#00eaff"
+    );
+
+
+    enemyCars.forEach(
+        car => {
+
+            drawCar(
+                car.x,
+                car.y,
+                "#ff1744"
+            );
+
+        }
+    );
+
+}
+
+
+function drawCar(
+    x,
+    y,
+    color
+) {
+
+    /*
+    КУЗОВ
+    */
+
+    carCtx.fillStyle =
+    color;
+
+    carCtx.fillRect(
+        x,
+        y,
+        50,
+        75
+    );
+
+
+    /*
+    СТЕКЛО
+    */
+
+    carCtx.fillStyle =
+    "#101020";
+
+    carCtx.fillRect(
+        x + 8,
+        y + 12,
+        34,
+        20
+    );
+
+
+    /*
+    ФАРЫ
+    */
+
+    carCtx.fillStyle =
+    "#fff000";
+
+    carCtx.fillRect(
+        x + 5,
+        y + 4,
+        10,
+        7
+    );
+
+    carCtx.fillRect(
+        x + 35,
+        y + 4,
+        10,
+        7
+    );
+
+
+    /*
+    КОЛЁСА
+    */
+
+    carCtx.fillStyle =
+    "black";
+
+    carCtx.fillRect(
+        x - 5,
+        y + 15,
+        7,
+        20
+    );
+
+    carCtx.fillRect(
+        x + 48,
+        y + 15,
+        7,
+        20
+    );
+
+    carCtx.fillRect(
+        x - 5,
+        y + 45,
+        7,
+        20
+    );
+
+    carCtx.fillRect(
+        x + 48,
+        y + 45,
+        7,
+        20
+    );
+
+}
+
+
+/* ==================================================
+ЗАПУСК
+================================================== */
+
+restartSnake();
+
+restartTTT();
+
+restartCars();
+
+</script>
+
+</body>
+</html>
